@@ -6,7 +6,7 @@
     "node": "^20.0.0",
     "pnpm": "^8.0.0"
   },
-  "packageManager": "pnpm@8.11.0",
+  "packageManager": "pnpm@12.3.4",
   "scripts": {
     "lint": "biome check ./src/**.ts",
     "lint:fix": "biome check --apply ./src/**.ts",
@@ -15,13 +15,13 @@
     "ci": "biome ci ./src/**.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.4.1",
-    "@types/node": "^20.10.4",
-    "tsx": "^4.6.2",
-    "typescript": "^5.3.3"
+    "@biomejs/biome": "^2.5.12",
+    "@types/node": "^26.4.1",
+    "tsx": "^4.23.13",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
-    "commander": "^11.1.0",
-    "wretch": "^2.7.1"
+    "commander": "^15.0.0",
+    "wretch": "^3.0.9"
   }
 }
