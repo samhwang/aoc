@@ -2,26 +2,35 @@
   "name": "@samhwang/aoc-2023",
   "version": "1.0.0",
   "description": "Advent of Code 2023",
-  "engines": {
-    "node": "^20.0.0",
-    "pnpm": "^8.0.0"
-  },
-  "packageManager": "pnpm@12.3.4",
+  "type": "module",
   "scripts": {
-    "lint": "biome check ./src/**.ts",
-    "lint:fix": "biome check --apply ./src/**.ts",
-    "lint:fix:unsafe": "biome check --apply-unsafe ./src/**.ts",
-    "format": "biome format --write ./src/**.ts",
-    "ci": "biome ci ./src/**.ts"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.5.12",
-    "@types/node": "^26.4.1",
-    "tsx": "^4.23.13",
-    "typescript": "^7.0.2"
+    "get-aoc-input": "oxnode --env-file-if-exists .env bin/index.ts",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "oxlint . && oxfmt --check .",
+    "lint:fix": "oxlint --fix . && oxfmt --write .",
+    "lint:fix:unsafe": "oxlint --fix-dangerously . && oxfmt --write ."
   },
   "dependencies": {
-    "commander": "^15.0.0",
-    "wretch": "^3.0.9"
-  }
+    "wretch": "^3.0.9",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@oxc-node/cli": "^0.1.0",
+    "@oxc-node/core": "^0.1.0",
+    "@types/node": "^26.3.0",
+    "@vitest/coverage-v8": "^4.1.11",
+    "oxfmt": "^0.65.0",
+    "oxlint": "^1.80.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": "^24.0.0",
+    "pnpm": "^11.0.0"
+  },
+  "packageManager": "pnpm@11.24.0"
 }

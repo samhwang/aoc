@@ -1,5 +1,1 @@
-# Advent of Code 2023
-
-## Fetching inputs
-
-TBA
+# Advent of Code - Node - 2023

@@ -9,5 +9,8 @@ coverage
 # Build output
 dist
 
-# env
+# Task input
+tasks/**/input.txt
+
+# env files
 .env

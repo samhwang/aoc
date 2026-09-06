@@ -2,6 +2,7 @@
   "compilerOptions": {
     "target": "ESNext",
     "lib": ["ESNext"],
+    "types": ["node", "vitest"],
     "useDefineForClassFields": true,
     "allowJs": false,
     "skipLibCheck": true,
@@ -15,5 +16,5 @@
     "isolatedModules": false,
     "noEmit": true
   },
-  "include": ["src", "bin", "day*"]
+  "include": ["lib", "bin", "tasks", "*.config"]
 }

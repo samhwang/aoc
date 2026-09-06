@@ -1,35 +1,23 @@
 #!/usr/bin/env node
-import { Command } from 'commander';
-import { fetchCommand } from '../src/get-aoc-input/fetch';
-import { scaffoldCommand } from '../src/get-aoc-input/scaffold';
+import util from 'node:util';
 
-const program = new Command();
+import { z } from 'zod';
 
-type CommandInput = {
-  year: string;
-  day: string;
-  session: string;
-  output: string;
-};
+import { CommandInputPayload, scaffoldCommand } from '../lib/get-aoc-input/commands';
 
-program.name('get-aoc-input').description('CLI for fetching and scaffolding AOC inputs').version('1.0.0');
+const { values } = util.parseArgs({
+  options: {
+    day: { type: 'string', short: 'd' },
+    year: { type: 'string', short: 'y' },
+    session: { type: 'string', short: 's' },
+    output: { type: 'string', short: 'o' },
+  },
+});
 
-program
-  .command('fetch')
-  .description('Fetch an AOC input for the day')
-  .requiredOption('-d, --day <day>', 'The day to scaffold')
-  .requiredOption('-y, --year <year>', 'The year to scaffold')
-  .requiredOption('-s, --session <session>', 'The session cookie to use')
-  .option('-o, --output <output>', 'The output directory to use (default is the day from dayOption `day3`, `day4`...)')
-  .action(({ year, day, session, output }: CommandInput) => fetchCommand(year, day, session, output));
+const args = CommandInputPayload.safeParse(values);
+if (!args.success) {
+  console.error(z.prettifyError(args.error));
+  process.exit(1);
+}
 
-program
-  .command('scaffold')
-  .description('Scaffold an AOC input for the day')
-  .requiredOption('-d, --day <day>', 'The day to scaffold')
-  .requiredOption('-y, --year <year>', 'The year to scaffold')
-  .requiredOption('-s, --session <session>', 'The session cookie to use')
-  .option('-o, --output <output>', 'The output directory to use (default is the day from dayOption `day3`, `day4`...)')
-  .action(({ year, day, session, output }: CommandInput) => scaffoldCommand(year, day, session, output));
-
-program.parse(process.argv);
+void scaffoldCommand(args.data);
