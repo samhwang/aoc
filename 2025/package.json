@@ -15,23 +15,23 @@
   },
   "dependencies": {
     "wretch": "^3.0.9",
-    "z3-solver": "^5.2.0",
-    "zod": "^4.5.4"
+    "z3-solver": "^5.4.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@oxc-node/cli": "^0.1.0",
-    "@oxc-node/core": "^0.1.0",
-    "@types/node": "^26.3.0",
-    "@vitest/coverage-v8": "^4.1.11",
-    "oxfmt": "^0.65.0",
-    "oxlint": "^1.80.0",
-    "oxlint-tsgolint": "^7.0.2001",
+    "@oxc-node/cli": "^1.0.3",
+    "@oxc-node/core": "^1.0.3",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^24.0.0",
-    "pnpm": "^11.0.0"
+    "pnpm": "^12.0.0"
   },
-  "packageManager": "pnpm@11.24.0"
+  "packageManager": "pnpm@12.25.1"
 }
