@@ -24,6 +24,7 @@ func step(from, to rune) int {
 }
 
 func part1(input string) int {
+	// Start at the 'r' waypoint, how far does the program take?
 	currentWaypoint := 'r'
 	distance := 0
 	for _, j := range input {
@@ -34,6 +35,8 @@ func part1(input string) int {
 }
 
 func part2(input string) int {
+	// Rearrange the program so that it will go the longest distance.
+    // Do it greedy: arrange the instructions in descending step distance from 'r'.
 	counts := map[rune]int{}
 	for _, c := range input {
 		counts[c]++

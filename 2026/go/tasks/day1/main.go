@@ -40,10 +40,12 @@ func calculate(counts map[string]int, descending bool) int64 {
 }
 
 func part1(counts map[string]int) int64 {
+	// Identify the 3 most common IDs in the list, then multiply them together.
 	return calculate(counts, true)
 }
 
 func part2(counts map[string]int) int64 {
+	// Identify the 3 least common IDs in the list, then multiply them together.
 	return calculate(counts, false)
 }
 
