@@ -13,4 +13,4 @@ test:
     cargo test
 
 get-aoc-input *args:
-    cargo run -- {{args}}
+    cargo run --bin aoc -- {{args}}

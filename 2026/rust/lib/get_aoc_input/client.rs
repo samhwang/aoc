@@ -3,12 +3,12 @@ use regex::Regex;
 const USER_AGENT: &str = "https://github.com/samhwang/aoc by samhwang2112.dev@gmail.com";
 
 fn get(path: &str, session: &str) -> Result<String, ureq::Error> {
-    Ok(ureq::get(&format!("https://adventofcode.com/{path}"))
+    ureq::get(&format!("https://adventofcode.com/{path}"))
         .header("Cookie", format!("session={session}"))
         .header("User-Agent", USER_AGENT)
         .call()?
         .body_mut()
-        .read_to_string()?)
+        .read_to_string()
 }
 
 pub fn download_input(
