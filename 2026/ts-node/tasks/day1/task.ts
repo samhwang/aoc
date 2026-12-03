@@ -1,34 +1,30 @@
 import { toLines } from '../../lib/parse-input';
 
-type OccurenceRecord = { id: string; count: number };
-
-function buildOccurenceMap(input: string[]): OccurenceRecord[] {
-  const occurenceMap: { id: string; count: number }[] = [];
+function buildOccurrenceMap(input: string[]): Map<string, number> {
+  const counts = new Map<string, number>();
   for (const id of input) {
-    const record = occurenceMap.find((r) => r.id === id);
-    if (!record) {
-      occurenceMap.push({ id, count: 1 });
-      continue;
-    }
-    record.count = record.count + 1;
+    counts.set(id, (counts.get(id) ?? 0) + 1);
   }
-  return occurenceMap;
+  return counts;
 }
 
-function calculate(occurenceMap: OccurenceRecord[]): number {
-  return occurenceMap.slice(0, 3).reduce((accum, r) => accum * Number.parseInt(r.id, 10), 1);
+function calculate(counts: Map<string, number>, descending: boolean): number {
+  const ids = [...counts.keys()].toSorted((x, y) => {
+    const byCount = (counts.get(y) ?? 0) - (counts.get(x) ?? 0);
+    return (descending ? byCount : -byCount) || x.localeCompare(y);
+  });
+
+  return ids.slice(0, 3).reduce((accum, id) => accum * Number.parseInt(id, 10), 1);
 }
 
-function part1(occurenceMap: OccurenceRecord[]) {
+function part1(counts: Map<string, number>) {
   // Identify the 3 most common IDs in the list, then multiply them together.
-  const sorted = occurenceMap.toSorted((x, y) => y.count - x.count);
-  return calculate(sorted);
+  return calculate(counts, true);
 }
 
-function part2(occurenceMap: OccurenceRecord[]) {
+function part2(counts: Map<string, number>) {
   // Identify the 3 least common IDs in the list, then multiply them together.
-  const sorted = occurenceMap.toSorted((x, y) => x.count - y.count);
-  return calculate(sorted);
+  return calculate(counts, false);
 }
 
 function go(): void {
@@ -38,17 +34,17 @@ function go(): void {
   const input = toLines('./input.txt');
   console.timeEnd('parse-input');
 
-  console.time('build-occurence-map');
-  const occurenceMap = buildOccurenceMap(input);
-  console.timeEnd('build-occurence-map');
+  console.time('build-occurrence-map');
+  const counts = buildOccurrenceMap(input);
+  console.timeEnd('build-occurrence-map');
 
   console.time('part 1');
-  const res1 = part1(occurenceMap);
+  const res1 = part1(counts);
   console.log('PART 1: ', res1);
   console.timeEnd('part 1');
 
   console.time('part 2');
-  const res2 = part2(occurenceMap);
+  const res2 = part2(counts);
   console.log('PART 2: ', res2);
   console.timeEnd('part 2');
 
