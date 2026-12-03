@@ -36,7 +36,7 @@ func part1(input string) int {
 
 func part2(input string) int {
 	// Rearrange the program so that it will go the longest distance.
-    // Do it greedy: arrange the instructions in descending step distance from 'r'.
+	// Do it greedy: arrange the instructions in descending step distance from 'r'.
 	counts := map[rune]int{}
 	for _, c := range input {
 		counts[c]++

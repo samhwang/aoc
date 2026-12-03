@@ -25,3 +25,7 @@ path = "tasks/day1/src/bin/day1.rs"
 [[bin]]
 name = "day2"
 path = "tasks/day2/src/bin/day2.rs"
+
+[[bin]]
+name = "day3"
+path = "tasks/day3/src/bin/day3.rs"
