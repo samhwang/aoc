@@ -31,26 +31,29 @@ func buildOccurenceMap(input []string) []Occurence {
 	return occurenceMap
 }
 
-func part1(occurenceMap []Occurence) int64 {
-	slices.SortFunc(occurenceMap, func(x, y Occurence) int {
-		return cmp.Compare(y.count, x.count)
-	})
-	value1, _ := strconv.ParseInt(occurenceMap[0].id, 10, 0)
-	value2, _ := strconv.ParseInt(occurenceMap[1].id, 10, 0)
-	value3, _ := strconv.ParseInt(occurenceMap[2].id, 10, 0)
-	result := value1 * value2 * value3
+func calculate(occurenceMap []Occurence) int64 {
+	var result int64 = 1
+	for i := range 3 {
+		value, _ := strconv.ParseInt(occurenceMap[i].id, 10, 0)
+		result = result * value
+	}
 	return result
 }
 
+func part1(occurenceMap []Occurence) int64 {
+	toSorted := slices.Clone(occurenceMap)
+	slices.SortFunc(toSorted, func(x, y Occurence) int {
+		return cmp.Compare(y.count, x.count)
+	})
+	return calculate(toSorted)
+}
+
 func part2(occurenceMap []Occurence) int64 {
-	slices.SortFunc(occurenceMap, func(x, y Occurence) int {
+	toSorted := slices.Clone(occurenceMap)
+	slices.SortFunc(toSorted, func(x, y Occurence) int {
 		return cmp.Compare(x.count, y.count)
 	})
-	value1, _ := strconv.ParseInt(occurenceMap[0].id, 10, 0)
-	value2, _ := strconv.ParseInt(occurenceMap[1].id, 10, 0)
-	value3, _ := strconv.ParseInt(occurenceMap[2].id, 10, 0)
-	result := value1 * value2 * value3
-	return result
+	return calculate(toSorted)
 }
 
 func main() {

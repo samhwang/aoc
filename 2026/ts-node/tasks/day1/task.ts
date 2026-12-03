@@ -15,18 +15,20 @@ function buildOccurenceMap(input: string[]): OccurenceRecord[] {
   return occurenceMap;
 }
 
+function calculate(occurenceMap: OccurenceRecord[]): number {
+  return occurenceMap.slice(0, 3).reduce((accum, r) => accum * Number.parseInt(r.id, 10), 1);
+}
+
 function part1(occurenceMap: OccurenceRecord[]) {
   // Identify the 3 most common IDs in the list, then multiply them together.
-  const top3 = occurenceMap.toSorted((x, y) => y.count - x.count).slice(0, 3);
-  const result = top3.reduce((accum, r) => accum * Number.parseInt(r.id, 10), 1);
-  return result;
+  const sorted = occurenceMap.toSorted((x, y) => y.count - x.count);
+  return calculate(sorted);
 }
 
 function part2(occurenceMap: OccurenceRecord[]) {
   // Identify the 3 least common IDs in the list, then multiply them together.
-  const top3 = occurenceMap.toSorted((x, y) => x.count - y.count).slice(0, 3);
-  const result = top3.reduce((accum, r) => accum * Number.parseInt(r.id, 10), 1);
-  return result;
+  const sorted = occurenceMap.toSorted((x, y) => x.count - y.count);
+  return calculate(sorted);
 }
 
 function go(): void {

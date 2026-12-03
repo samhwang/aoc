@@ -1,4 +1,4 @@
-import { toLines } from "../../lib/parse-input";
+import { toLines } from '../../lib/parse-input';
 
 type Waypoint = 'r' | 'o' | 'y' | 'g' | 'b' | 'v';
 
@@ -70,10 +70,10 @@ function part2(input: string) {
   // Rearrange the program so that it will go the longest distance.
   // Do it greedy: Arrange the instruction in a way that the next char will always go to the max distance.
   // e.g. if at 'r' then try to arrange for next 'r' (for 6 steps), then 'v' (for 5 steps), then counting down
-  const waypointCount: { waypoint: Waypoint, count: number }[] = []
+  const waypointCount: { waypoint: Waypoint; count: number }[] = [];
   for (const char of input) {
     const charWp = char as Waypoint;
-    const currentRecord = waypointCount.find((r) => r.waypoint === charWp)
+    const currentRecord = waypointCount.find((r) => r.waypoint === charWp);
     if (!currentRecord) {
       waypointCount.push({ waypoint: charWp, count: 1 });
     } else {
@@ -81,7 +81,7 @@ function part2(input: string) {
     }
   }
   const instruction = (['r', 'v', 'b', 'g', 'y', 'o'] as Waypoint[]).reduce((accum, wp) => {
-    const record = waypointCount.find((x) => x.waypoint === wp)
+    const record = waypointCount.find((x) => x.waypoint === wp);
     if (!record) {
       return accum;
     }
