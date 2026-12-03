@@ -17,3 +17,11 @@ pico-args = "0.5.0"
 regex = "1.13.1"
 time = "0.3"
 ureq = "3.4.1"
+
+[[bin]]
+name = "day1"
+path = "tasks/day1/src/bin/day1.rs"
+
+[[bin]]
+name = "day2"
+path = "tasks/day2/src/bin/day2.rs"
