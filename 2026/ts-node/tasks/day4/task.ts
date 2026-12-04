@@ -1,44 +1,49 @@
 import { toLines } from '../../lib/parse-input';
 
-function onlyQuestionMarks(barcode: string): boolean {
-  return barcode === ''.padEnd(barcode.length, '?');
-}
-
 function part1(barcodes: string[]) {
   // Find the shortest repeating pattern to replicate each line
   // For any '?' char, fill in with whatever color you can, as long
   // as it can be combined into a repeating pattern.
-  return barcodes.reduce((accum, line) => {
-    if (onlyQuestionMarks(line)) {
-      return accum + 1;
-    }
+  let totalInstructions = 0;
+  barcodes.forEach((line) => {
+    for (let i = 1; i <= line.length; i++) {
+      let patternFound = true;
+      const pattern: string[] = Array(i).fill('');
+      for (let j = 0; j < line.length; j++) {
+        const char = line[j];
+        if (char === '?') {
+          continue;
+        }
 
-    if (!line.includes('?')) {
-      // All strings, no '?', find the shortest repeating pattern
-      let minInstructions = 0;
-      const max = Math.round(line.length / 2);
-      for (let i = 0; i < max; i++) {
-        for (let j = 0; j < max - i; j++) {
-          if (line[i] === line[j]) {
-            minInstructions += 1
-          }
+        const index = j % i;
+        if (pattern[index] === '') {
+          pattern[index] = char;
+        } else if (pattern[index] !== char) {
+          patternFound = false;
+          break;
         }
       }
-
-      return accum;
+      if (patternFound) {
+        // first valid i is the shortest pattern
+        totalInstructions += i;
+        break;
+      }
     }
+  });
 
-    return accum;
-  }, 0)
+  return totalInstructions;
 }
 
-function part2(_input: string[]) {}
+function part2(barcodes: string[]) {
+  const oneLine = [barcodes.join('')];
+  return part1(oneLine);
+}
 
 function go(): void {
   console.time('task');
 
   console.time('parse-input');
-  const input = toLines('./sample.txt');
+  const input = toLines('./input.txt');
   console.timeEnd('parse-input');
 
   console.time('part 1');
