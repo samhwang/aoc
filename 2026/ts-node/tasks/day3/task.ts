@@ -83,15 +83,12 @@ function go(): void {
   const input = toLines('./input.txt');
   console.timeEnd('parse-input');
 
-  // Assuming input is always a square, so max X = max Y
-  const max = input.length;
-
   console.time('build-map');
   const map = buildMap(input);
   console.timeEnd('build-map');
 
   console.time('part 1');
-  const res1 = part1(map, max);
+  const res1 = part1(map, input.length);
   console.log('PART 1: ', res1);
   console.timeEnd('part 1');
 
