@@ -21,13 +21,13 @@ fn build_map(input: &[String]) -> Vec<Coordinates> {
     coordinates_map
 }
 
-fn has_point(map: &Vec<Coordinates>, point: &Coordinates) -> bool {
+fn has_point(map: &[Coordinates], point: &Coordinates) -> bool {
     map.iter()
         .any(|tree| tree.x == point.x && tree.y == point.y)
 }
 
 // given the starting point, it can form a valid square if the remaining 3 corners can be found within the map.
-fn is_valid_square(map: &Vec<Coordinates>, point: &Coordinates, size: i32) -> bool {
+fn is_valid_square(map: &[Coordinates], point: &Coordinates, size: i32) -> bool {
     let has_bottom_left = has_point(
         map,
         &Coordinates {
@@ -53,10 +53,10 @@ fn is_valid_square(map: &Vec<Coordinates>, point: &Coordinates, size: i32) -> bo
 }
 
 // Count how many squares can be formed within the input parameter.
-fn part1(map: &Vec<Coordinates>, max: i32) -> i32 {
+fn part1(map: &[Coordinates], max: i32) -> i32 {
     let mut num_squares = 0;
-    map.into_iter().for_each(|point| {
-        for i in 1..(max - point.x)  {
+    map.iter().for_each(|point| {
+        for i in 1..(max - point.x) {
             if is_valid_square(map, point, i) {
                 num_squares += 1;
             }
@@ -65,20 +65,20 @@ fn part1(map: &Vec<Coordinates>, max: i32) -> i32 {
     num_squares
 }
 
-fn get_corner_from_vector(point: &Coordinates, vector: &Coordinates) -> &Coordinates {
-    return &Coordinates {
+fn _get_corner_from_vector(point: &Coordinates, vector: &Coordinates) -> Coordinates {
+    Coordinates {
         x: point.x + vector.x,
         y: point.y + vector.y,
-    };
+    }
 }
 
 // With 2 points and an edge, try to turn it 90 degrees to see if it can find the other 2 corners in the map
 // to form a square.
-fn is_valid_square_including_rotated(map: &Vec<Coordinates>) -> bool {
+fn _is_valid_square_including_rotated(_map: &[Coordinates]) -> bool {
     false
 }
 
-fn part2(map: &Vec<Coordinates>) -> i32 {
+fn part2(_map: &[Coordinates]) -> i32 {
     0
 }
 
