@@ -14,8 +14,10 @@ function extractVector(line: string): Coordinates {
   return { x, y };
 }
 
-function _extractBothEnds(_line: string): [string, string] {
-  return ['', '']
+function extractBothEnds(line: string): [string, string] {
+  const matches = line.matchAll(/[A-Z]+/g);
+  const [start, end] = [...matches].slice(1).map((m) => m[0]);
+  return [start,end]
 }
 
 function part1(input: string[]): string {
@@ -37,6 +39,9 @@ function part1(input: string[]): string {
 
   const fromLine = input.find((l) => l.includes('from'))!;
   extractVector(fromLine);
+
+  const betweenLine = input.find((l) => l.includes('between'))!;
+  extractBothEnds(betweenLine);
 
   return '';
 }
