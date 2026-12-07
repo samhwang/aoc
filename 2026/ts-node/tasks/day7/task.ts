@@ -1,6 +1,45 @@
 import { toLines } from '../../lib/parse-input';
 
-function part1(_input: string[]) {}
+type Coordinates = { x: number; y: number };
+
+function extractCoordinates(line: string): Coordinates {
+  const matches = line.matchAll(/\d+/g);
+  const [x, y] = [...matches].map((m) => Number.parseInt(m[0], 10));
+  return { x, y };
+}
+
+function extractVector(line: string): Coordinates {
+  const matches = line.matchAll(/-\d+|\+\d+/g);
+  const [x, y] = [...matches].map((m) => Number.parseInt(m[0], 10));
+  return { x, y };
+}
+
+function _extractBothEnds(_line: string): [string, string] {
+  return ['', '']
+}
+
+function part1(input: string[]): string {
+  // There are 3 distinct patterns:
+  // - "at" => exact coordinates
+  // - "from" => relative coordinates from 1 defined point
+  // - "between" => exactly halfway between the 2 points
+  //
+  // So the strategy here is work backwards from the SHOVEL line,
+  // find the known points first then find the unknown points.
+
+  const shovelIsLine = input.find((l) => l.includes('SHOVEL is'))!;
+
+  // Lucky case: SHOVEL is at ...
+  if (shovelIsLine.includes('at')) {
+    const { x, y } = extractCoordinates(shovelIsLine);
+    return `${x},${y}`;
+  }
+
+  const fromLine = input.find((l) => l.includes('from'))!;
+  extractVector(fromLine);
+
+  return '';
+}
 
 function part2(_input: string[]) {}
 
@@ -8,7 +47,7 @@ function go(): void {
   console.time('task');
 
   console.time('parse-input');
-  const input = toLines('./input.txt');
+  const input = toLines('./sample.txt');
   console.timeEnd('parse-input');
 
   console.time('part 1');
