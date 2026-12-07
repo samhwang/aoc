@@ -61,9 +61,9 @@ const SAMPLE_REFERENCE_POSITIONS: [Coordinates, Coordinates, Coordinates] = [
   { x: 11, y: 20 },
   { x: 10, y: 22 },
   { x: 12, y: 20 },
-]
+];
 function getReferencePositions(isSample: boolean) {
-  return isSample ? SAMPLE_REFERENCE_POSITIONS : REFERENCE_POSITIONS
+  return isSample ? SAMPLE_REFERENCE_POSITIONS : REFERENCE_POSITIONS;
 }
 
 const LIGHT_TO_FIND = 2026;
@@ -158,12 +158,7 @@ function part2(map: Map<number, Set<number>>, corners: number[]): string {
 
     const two = place(at(2));
     const three = place(at(3));
-    if (
-      two.x === referencePositions[1].x &&
-      two.y === referencePositions[1].y &&
-      three.x === referencePositions[2].x &&
-      three.y === referencePositions[2].y
-    ) {
+    if (two.x === referencePositions[1].x && two.y === referencePositions[1].y && three.x === referencePositions[2].x && three.y === referencePositions[2].y) {
       const found = place(at(LIGHT_TO_FIND));
       return `${found.x},${found.y}`;
     }
