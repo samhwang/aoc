@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "wretch": "^3.0.9",
+    "z3-solver": "^5.5.0",
     "zod": "^4.6.5"
   },
   "devDependencies": {
