@@ -12,9 +12,9 @@ const (
 
 import (
 	"fmt"
-	"time"
 
 	"aoc/internal/parse-input"
+	"aoc/internal/timing"
 )
 
 func part1(lines []string) int {
@@ -28,24 +28,24 @@ func part2(lines []string) int {
 }
 
 func main() {
-	start := time.Now()
+	timing.Timing("task", func() {
+		var input []string
+		timing.Timing("parse-input", func() {
+			var err error
+			input, err = parse.Lines("./input.txt")
+			if err != nil {
+				panic(err)
+			}
+		})
 
-	parseStart := time.Now()
-	input, err := parse.Lines("./input.txt")
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("parse-input: %s\n", time.Since(parseStart))
+		timing.Timing("part 1", func() {
+			fmt.Println("PART 1: ", part1(input))
+		})
 
-	p1Start := time.Now()
-	fmt.Println("PART 1: ", part1(input))
-	fmt.Printf("part 1: %s\n", time.Since(p1Start))
-
-	p2Start := time.Now()
-	fmt.Println("PART 2: ", part2(input))
-	fmt.Printf("part 2: %s\n", time.Since(p2Start))
-
-	fmt.Printf("task: %s\n", time.Since(start))
+		timing.Timing("part 2", func() {
+			fmt.Println("PART 2: ", part2(input))
+		})
+	})
 }
 `
 	readmeGo = `[%[2]s](https://adventofcode.com/%[1]d/day/%[3]d "%[2]s")
