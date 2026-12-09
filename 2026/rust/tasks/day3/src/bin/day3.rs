@@ -63,7 +63,7 @@ fn part1(map: &[Coordinates], max: i32) -> i32 {
     num_squares
 }
 
-fn _get_corner_from_vector(point: &Coordinates, vector: &Coordinates) -> Coordinates {
+fn get_corner_from_vector(point: &Coordinates, vector: &Coordinates) -> Coordinates {
     Coordinates {
         x: point.x + vector.x,
         y: point.y + vector.y,
@@ -72,12 +72,38 @@ fn _get_corner_from_vector(point: &Coordinates, vector: &Coordinates) -> Coordin
 
 // With 2 points and an edge, try to turn it 90 degrees to see if it can find the other 2 corners in the map
 // to form a square.
-fn _is_valid_square_including_rotated(_map: &[Coordinates]) -> bool {
-    false
+fn is_valid_square_including_rotated(
+    map: &[Coordinates],
+    point1: &Coordinates,
+    point2: &Coordinates,
+) -> bool {
+    let first_edge_vector = Coordinates {
+        x: point2.x - point1.x,
+        y: point2.y - point1.y,
+    };
+    let rotated_edge_vector = Coordinates {
+        x: -first_edge_vector.y,
+        y: first_edge_vector.x,
+    };
+
+    let corner_next_to_first_point = get_corner_from_vector(point1, &rotated_edge_vector);
+    let corner_next_to_second_point = get_corner_from_vector(point2, &rotated_edge_vector);
+
+    has_point(map, &corner_next_to_first_point) && has_point(map, &corner_next_to_second_point)
 }
 
-fn part2(_map: &[Coordinates]) -> i32 {
-    0
+fn part2(map: &[Coordinates]) -> i32 {
+    let mut num_squares = 0;
+    for index1 in 0..map.len() {
+        for index2 in (index1 + 1)..map.len() {
+            let point1 = &map[index1];
+            let point2 = &map[index2];
+            if is_valid_square_including_rotated(map, point1, point2) {
+                num_squares += 1
+            }
+        }
+    }
+    num_squares / 2
 }
 
 fn main() {
