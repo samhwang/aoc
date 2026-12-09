@@ -48,4 +48,21 @@ describe('timing', () => {
     await expect(result).resolves.toBe(42);
     expect(timeEnd).toHaveBeenCalledWith('task');
   });
+
+  it('ends the timer and keeps the rejection when an async callback rejects', async () => {
+    const timeEnd = vi.spyOn(console, 'timeEnd').mockImplementation(() => {});
+    const unhandled = vi.fn();
+    process.once('unhandledRejection', unhandled);
+
+    const result = timing('task', async () => {
+      throw new Error('boom');
+    });
+
+    await expect(result).rejects.toThrow('boom');
+    await new Promise((done) => setTimeout(done, 0));
+
+    expect(timeEnd).toHaveBeenCalledWith('task');
+    expect(unhandled).not.toHaveBeenCalled();
+    process.removeListener('unhandledRejection', unhandled);
+  });
 });
