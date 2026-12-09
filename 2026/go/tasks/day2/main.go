@@ -49,6 +49,20 @@ func part2(input string) int {
 	return part1(instruction.String())
 }
 
+func part2Math(input string) int {
+	// Sort by descending distance from 'r' (r,v,b,g,y,o): every step costs 6,
+	// except a total shortfall of 6 - d, where d is the distance from 'r' to the
+	// closest other char present (d = 6 if only 'r's, so no shortfall).
+	closest := len(order)
+	for _, char := range input {
+		distance := strings.IndexRune(order, char)
+		if distance > 0 && distance < closest {
+			closest = distance
+		}
+	}
+	return 6*len(input) - (len(order) - closest)
+}
+
 func main() {
 	start := time.Now()
 
@@ -66,6 +80,10 @@ func main() {
 	p2Start := time.Now()
 	fmt.Println("PART 2: ", part2(input[0]))
 	fmt.Printf("part 2: %s\n", time.Since(p2Start))
+
+	p2MathStart := time.Now()
+	fmt.Println("PART 2 math: ", part2Math(input[0]))
+	fmt.Printf("part 2 math: %s\n", time.Since(p2MathStart))
 
 	fmt.Printf("task: %s\n", time.Since(start))
 }

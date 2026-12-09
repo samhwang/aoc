@@ -44,6 +44,21 @@ fn part2(input: &str) -> i32 {
     part1(&instruction)
 }
 
+fn part2_math(input: &str) -> i32 {
+    // Sort by descending distance from 'r' (r,v,b,g,y,o): every step costs 6,
+    // except a total shortfall of 6 - d, where d is the distance from 'r' to the
+    // closest other char present (d = 6 if only 'r's, so no shortfall).
+    let mut closest = ORDER.len();
+    for character in input.chars() {
+        if let Some(distance) = ORDER.find(character) {
+            if distance > 0 && distance < closest {
+                closest = distance;
+            }
+        }
+    }
+    (6 * input.chars().count() - (ORDER.len() - closest)) as i32
+}
+
 fn main() {
     let start = Instant::now();
 
@@ -60,6 +75,11 @@ fn main() {
     let p2 = part2(&lines[0]);
     println!("PART 2: {p2}");
     println!("part 2: {:?}", p2_start.elapsed());
+
+    let p2_math_start = Instant::now();
+    let p2_math = part2_math(&lines[0]);
+    println!("PART 2 math: {p2_math}");
+    println!("part 2 math: {:?}", p2_math_start.elapsed());
 
     println!("task: {:?}", start.elapsed());
 }
