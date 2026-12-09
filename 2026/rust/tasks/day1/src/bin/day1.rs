@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::time::Instant;
 
 fn build_occurence_map(lines: &[String]) -> HashMap<&String, i32> {
     let mut counts = HashMap::new();
@@ -33,28 +32,15 @@ fn part2(occurence_map: &HashMap<&String, i32>) -> i32 {
 }
 
 fn main() {
-    let start = Instant::now();
+    aoc_cli::timing::timing("task", || {
+        let lines =
+            aoc_cli::timing::timing("parse-input", || aoc_cli::parse_input::lines("./input.txt"));
 
-    let parse_start = Instant::now();
-    let lines = aoc_cli::parse_input::lines("./input.txt");
-    println!("parse-input: {:?}", parse_start.elapsed());
+        let occurrence_map =
+            aoc_cli::timing::timing("build-occurrence-map", || build_occurence_map(&lines));
 
-    let build_occurence_map_start = Instant::now();
-    let occurrence_map = build_occurence_map(&lines);
-    println!(
-        "build-occurrence-map: {:?}",
-        build_occurence_map_start.elapsed()
-    );
+        aoc_cli::timing::timing("part 1", || println!("PART 1: {}", part1(&occurrence_map)));
 
-    let p1_start = Instant::now();
-    let p1 = part1(&occurrence_map);
-    println!("PART 1: {p1}");
-    println!("part 1: {:?}", p1_start.elapsed());
-
-    let p2_start = Instant::now();
-    let p2 = part2(&occurrence_map);
-    println!("PART 2: {p2}");
-    println!("part 2: {:?}", p2_start.elapsed());
-
-    println!("task: {:?}", start.elapsed());
+        aoc_cli::timing::timing("part 2", || println!("PART 2: {}", part2(&occurrence_map)));
+    });
 }

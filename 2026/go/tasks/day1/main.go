@@ -6,9 +6,9 @@ import (
 	"maps"
 	"slices"
 	"strconv"
-	"time"
 
 	"aoc/internal/parse-input"
+	"aoc/internal/timing"
 )
 
 func buildOccurrenceMap(input []string) map[string]int {
@@ -50,26 +50,27 @@ func part2(counts map[string]int) int64 {
 }
 
 func main() {
-	start := time.Now()
+	timing.Timing("task", func() {
+		var input []string
+		var err error
+		timing.Timing("parse-input", func() {
+			input, err = parse.Lines("./input.txt")
+		})
+		if err != nil {
+			panic(err)
+		}
 
-	parseStart := time.Now()
-	input, err := parse.Lines("./input.txt")
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("parse-input: %s\n", time.Since(parseStart))
+		var counts map[string]int
+		timing.Timing("build-occurrence-map", func() {
+			counts = buildOccurrenceMap(input)
+		})
 
-	buildOccurrenceMapStart := time.Now()
-	counts := buildOccurrenceMap(input)
-	fmt.Printf("build-occurrence-map: %s\n", time.Since(buildOccurrenceMapStart))
+		timing.Timing("part 1", func() {
+			fmt.Println("PART 1: ", part1(counts))
+		})
 
-	p1Start := time.Now()
-	fmt.Println("PART 1: ", part1(counts))
-	fmt.Printf("part 1: %s\n", time.Since(p1Start))
-
-	p2Start := time.Now()
-	fmt.Println("PART 2: ", part2(counts))
-	fmt.Printf("part 2: %s\n", time.Since(p2Start))
-
-	fmt.Printf("task: %s\n", time.Since(start))
+		timing.Timing("part 2", func() {
+			fmt.Println("PART 2: ", part2(counts))
+		})
+	})
 }

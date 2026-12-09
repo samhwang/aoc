@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 	"strings"
-	"time"
 
 	"aoc/internal/parse-input"
+	"aoc/internal/timing"
 )
 
 const order = "roygbv"
@@ -64,26 +64,26 @@ func part2Math(input string) int {
 }
 
 func main() {
-	start := time.Now()
+	timing.Timing("task", func() {
+		var input []string
+		var err error
+		timing.Timing("parse-input", func() {
+			input, err = parse.Lines("./input.txt")
+		})
+		if err != nil {
+			panic(err)
+		}
 
-	parseStart := time.Now()
-	input, err := parse.Lines("./input.txt")
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("parse-input: %s\n", time.Since(parseStart))
+		timing.Timing("part 1", func() {
+			fmt.Println("PART 1: ", part1(input[0]))
+		})
 
-	p1Start := time.Now()
-	fmt.Println("PART 1: ", part1(input[0]))
-	fmt.Printf("part 1: %s\n", time.Since(p1Start))
+		timing.Timing("part 2", func() {
+			fmt.Println("PART 2: ", part2(input[0]))
+		})
 
-	p2Start := time.Now()
-	fmt.Println("PART 2: ", part2(input[0]))
-	fmt.Printf("part 2: %s\n", time.Since(p2Start))
-
-	p2MathStart := time.Now()
-	fmt.Println("PART 2 math: ", part2Math(input[0]))
-	fmt.Printf("part 2 math: %s\n", time.Since(p2MathStart))
-
-	fmt.Printf("task: %s\n", time.Since(start))
+		timing.Timing("part 2 math", func() {
+			fmt.Println("PART 2 math: ", part2Math(input[0]))
+		})
+	})
 }

@@ -1,5 +1,3 @@
-use std::time::Instant;
-
 fn part1(_lines: &[String]) -> i32 {
     0
 }
@@ -9,21 +7,12 @@ fn part2(_lines: &[String]) -> i32 {
 }
 
 fn main() {
-    let start = Instant::now();
+    aoc_cli::timing::timing("task", || {
+        let lines =
+            aoc_cli::timing::timing("parse-input", || aoc_cli::parse_input::lines("./input.txt"));
 
-    let parse_start = Instant::now();
-    let lines = aoc_cli::parse_input::lines("./input.txt");
-    println!("parse-input: {:?}", parse_start.elapsed());
+        aoc_cli::timing::timing("part 1", || println!("PART 1: {}", part1(&lines)));
 
-    let p1_start = Instant::now();
-    let p1 = part1(&lines);
-    println!("PART 1: {p1}");
-    println!("part 1: {:?}", p1_start.elapsed());
-
-    let p2_start = Instant::now();
-    let p2 = part2(&lines);
-    println!("PART 2: {p2}");
-    println!("part 2: {:?}", p2_start.elapsed());
-
-    println!("task: {:?}", start.elapsed());
+        aoc_cli::timing::timing("part 2", || println!("PART 2: {}", part2(&lines)));
+    });
 }

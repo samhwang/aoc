@@ -1,4 +1,5 @@
 import { toLines } from '../../lib/parse-input';
+import { timing } from '../../lib/timing';
 
 type Coordinates = { x: number; y: number };
 
@@ -77,27 +78,15 @@ function part2(map: Coordinates[]) {
 }
 
 function go(): void {
-  console.time('task');
+  timing('task', () => {
+    const input = timing('parse-input', () => toLines('./input.txt'));
 
-  console.time('parse-input');
-  const input = toLines('./input.txt');
-  console.timeEnd('parse-input');
+    const map = timing('build-map', () => buildMap(input));
 
-  console.time('build-map');
-  const map = buildMap(input);
-  console.timeEnd('build-map');
+    timing('part 1', () => console.log('PART 1: ', part1(map, input.length)));
 
-  console.time('part 1');
-  const res1 = part1(map, input.length);
-  console.log('PART 1: ', res1);
-  console.timeEnd('part 1');
-
-  console.time('part 2');
-  const res2 = part2(map);
-  console.log('PART 2: ', res2);
-  console.timeEnd('part 2');
-
-  console.timeEnd('task');
+    timing('part 2', () => console.log('PART 2: ', part2(map)));
+  });
 }
 
 go();

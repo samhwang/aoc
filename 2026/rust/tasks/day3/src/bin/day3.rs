@@ -1,5 +1,3 @@
-use std::time::Instant;
-
 struct Coordinates {
     x: i32,
     y: i32,
@@ -83,25 +81,16 @@ fn part2(_map: &[Coordinates]) -> i32 {
 }
 
 fn main() {
-    let start = Instant::now();
+    aoc_cli::timing::timing("task", || {
+        let lines =
+            aoc_cli::timing::timing("parse-input", || aoc_cli::parse_input::lines("./input.txt"));
 
-    let parse_start = Instant::now();
-    let lines = aoc_cli::parse_input::lines("./input.txt");
-    println!("parse-input: {:?}", parse_start.elapsed());
+        let coordinates_map = aoc_cli::timing::timing("build-map", || build_map(&lines));
 
-    let build_map_start = Instant::now();
-    let coordinates_map = build_map(&lines);
-    println!("build-map: {:?}", build_map_start.elapsed());
+        aoc_cli::timing::timing("part 1", || {
+            println!("PART 1: {}", part1(&coordinates_map, lines.len() as i32))
+        });
 
-    let p1_start = Instant::now();
-    let p1 = part1(&coordinates_map, lines.len() as i32);
-    println!("PART 1: {p1}");
-    println!("part 1: {:?}", p1_start.elapsed());
-
-    let p2_start = Instant::now();
-    let p2 = part2(&coordinates_map);
-    println!("PART 2: {p2}");
-    println!("part 2: {:?}", p2_start.elapsed());
-
-    println!("task: {:?}", start.elapsed());
+        aoc_cli::timing::timing("part 2", || println!("PART 2: {}", part2(&coordinates_map)));
+    });
 }

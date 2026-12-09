@@ -1,4 +1,5 @@
 import { toLines } from '../../lib/parse-input';
+import { timing } from '../../lib/timing';
 
 function buildMap(lines: string[]): Map<number, Set<number>> {
   return lines.reduce((map, line) => {
@@ -168,25 +169,18 @@ function part2(map: Map<number, Set<number>>, corners: number[]): string {
 }
 
 function go(): void {
-  console.time('task');
+  timing('task', () => {
+    const { map, corners } = timing('parse-input', () => {
+      const input = toLines('./input.txt');
+      const map = buildMap(input);
+      const corners = getMapCorners(map);
+      return { map, corners };
+    });
 
-  console.time('parse-input');
-  const input = toLines('./input.txt');
-  const map = buildMap(input);
-  const corners = getMapCorners(map);
-  console.timeEnd('parse-input');
+    timing('part 1', () => console.log('PART 1: ', part1(map, corners)));
 
-  console.time('part 1');
-  const res1 = part1(map, corners);
-  console.log('PART 1: ', res1);
-  console.timeEnd('part 1');
-
-  console.time('part 2');
-  const res2 = part2(map, corners);
-  console.log('PART 2: ', res2);
-  console.timeEnd('part 2');
-
-  console.timeEnd('task');
+    timing('part 2', () => console.log('PART 2: ', part2(map, corners)));
+  });
 }
 
 go();

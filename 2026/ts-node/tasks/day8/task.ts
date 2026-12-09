@@ -1,4 +1,5 @@
 import { toLines } from '../../lib/parse-input';
+import { timing } from '../../lib/timing';
 
 type Condition = {
   seed: string;
@@ -69,29 +70,15 @@ function part2({ seed, start, length }: Condition): string {
 }
 
 function go(): void {
-  console.time('task');
+  timing('task', () => {
+    const condition = timing('parse-input', () => parseInputCondition(toLines('./input.txt')));
 
-  console.time('parse-input');
-  const input = toLines('./input.txt');
-  const condition = parseInputCondition(input);
-  console.timeEnd('parse-input');
+    timing('part 1 naive', () => console.log('PART 1: ', part1Naive(condition)));
 
-  console.time('part 1 naive');
-  const res1naive = part1Naive(condition);
-  console.log('PART 1: ', res1naive);
-  console.timeEnd('part 1 naive');
+    timing('part 1', () => console.log('PART 1: ', part1(condition)));
 
-  console.time('part 1');
-  const res1 = part1(condition);
-  console.log('PART 1: ', res1);
-  console.timeEnd('part 1');
-
-  console.time('part 2');
-  const res2 = part2(condition);
-  console.log('PART 2: ', res2);
-  console.timeEnd('part 2');
-
-  console.timeEnd('task');
+    timing('part 2', () => console.log('PART 2: ', part2(condition)));
+  });
 }
 
 go();
