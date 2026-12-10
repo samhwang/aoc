@@ -65,18 +65,19 @@ function formatCoordinates(point: Coordinates): string {
   return `${point.x},${point.y}`;
 }
 
-function findShortestPath(robot: Coordinates, shelter: Coordinates, grid: string[]): number {
-  const queue: { point: Coordinates; steps: number }[] = [{ point: robot, steps: 0 }];
-  const target = formatCoordinates(shelter);
-  const start = formatCoordinates(robot);
-  const visitedNodes = new Set<string>([start]);
-  let finalSteps = -1;
+function formatState(robots: Coordinates[]): string {
+  return robots.map(formatCoordinates).join('|');
+}
+
+function findShortestPath(grid: string[], start: Coordinates, targets: Set<string>): number {
+  // BFS to find the shortest path from start to any target.
+  const queue: { point: Coordinates; steps: number }[] = [{ point: start, steps: 0 }];
+  const visitedNodes = new Set<string>([formatCoordinates(start)]);
 
   for (let i = 0; i < queue.length; i++) {
     const { point, steps } = queue[i];
-    if (formatCoordinates(point) === target) {
-      finalSteps = steps;
-      break;
+    if (targets.has(formatCoordinates(point))) {
+      return steps;
     }
 
     const { x, y } = point;
@@ -86,6 +87,7 @@ function findShortestPath(robot: Coordinates, shelter: Coordinates, grid: string
       { x, y: y + 1 },
       { x, y: y - 1 },
     ];
+
     for (const neighbor of neighbors) {
       const outboundX = neighbor.x < 0 || neighbor.x >= grid.length;
       const outboundY = neighbor.y < 0 || neighbor.y >= grid[0].length;
@@ -110,11 +112,20 @@ function findShortestPath(robot: Coordinates, shelter: Coordinates, grid: string
     }
   }
 
-  if (finalSteps < 0) {
-    throw new Error('Path not found!');
+  throw new Error('Path not found!');
+}
+
+function getHeuristicDistance(grid: string[], robots: Coordinates[], shelterKeys: Set<string>): number {
+  let maxDistance = 0;
+
+  for (const robot of robots) {
+    const distance = findShortestPath(grid, robot, shelterKeys);
+    if (distance > maxDistance) {
+      maxDistance = distance;
+    }
   }
 
-  return finalSteps;
+  return maxDistance;
 }
 
 function part1(input: string[]) {
@@ -130,13 +141,147 @@ function part1(input: string[]) {
   return regions.reduce((accum, region) => {
     const { robots, shelters, grid } = region;
     const minInstructions = robots.reduce((subtotal, robot, robotIdx) => {
-      return subtotal + findShortestPath(robot, shelters[robotIdx], grid);
+      return subtotal + findShortestPath(grid, robot, new Set([formatCoordinates(shelters[robotIdx])]));
     }, 0);
     return accum * minInstructions;
   }, 1);
 }
 
-function part2(_input: string[]) {}
+type Job = { priority: number; steps: number; robots: Coordinates[] };
+
+function pushHeap(heap: Job[], job: Job) {
+  heap.push(job);
+
+  let index = heap.length - 1;
+  while (index > 0) {
+    const parentIndex = Math.floor((index - 1) / 2);
+    if (heap[parentIndex].priority <= heap[index].priority) {
+      break;
+    }
+
+    const temp = heap[parentIndex];
+    heap[parentIndex] = heap[index];
+    heap[index] = temp;
+    index = parentIndex;
+  }
+}
+
+function popHeap(heap: Job[]): Job | undefined {
+  if (heap.length === 0) {
+    return undefined;
+  }
+
+  const top = heap[0];
+  const last = heap.pop();
+
+  if (heap.length > 0 && last) {
+    heap[0] = last;
+    let index = 0;
+    while (true) {
+      const leftIndex = index * 2 + 1;
+      const rightIndex = index * 2 + 2;
+      let smallestIndex = index;
+
+      if (leftIndex < heap.length && heap[leftIndex].priority < heap[smallestIndex].priority) {
+        smallestIndex = leftIndex;
+      }
+
+      if (rightIndex < heap.length && heap[rightIndex].priority < heap[smallestIndex].priority) {
+        smallestIndex = rightIndex;
+      }
+
+      if (smallestIndex === index) {
+        break;
+      }
+
+      const temp = heap[index];
+      heap[index] = heap[smallestIndex];
+      heap[smallestIndex] = temp;
+      index = smallestIndex;
+    }
+  }
+
+  return top;
+}
+
+function part2(input: string[]) {
+  // A* search over the whole robot state.
+  // Instead of part 1 where robots receive instructions independently, they now receive instructions together.
+  // Each move shifts every robot in the same direction; if a robot hits a wall or edge, it stays put.
+  // g = steps so far, h = max shortest distance from any robot to the nearest shelter, priority = g + h.
+  // First state where every robot is on a shelter is the answer for that region.
+  const regions = parseRegions(input);
+
+  return regions.reduce((result, region) => {
+    const { grid, robots, shelters } = region;
+    const shelterKeys = new Set(shelters.map(formatCoordinates));
+    const heap: Job[] = [];
+    const visitedStates = new Map<string, number>();
+
+    visitedStates.set(formatState(robots), 0);
+    pushHeap(heap, {
+      priority: getHeuristicDistance(grid, robots, shelterKeys),
+      steps: 0,
+      robots,
+    });
+
+    let minSteps = -1;
+
+    while (heap.length > 0) {
+      const current = popHeap(heap);
+      if (!current) {
+        break;
+      }
+
+      const { steps, robots: currentRobots } = current;
+      const allOnShelter = currentRobots.every((robot) => shelterKeys.has(formatCoordinates(robot)));
+      if (allOnShelter) {
+        minSteps = steps;
+        break;
+      }
+
+      const moves: Array<(point: Coordinates) => Coordinates> = [
+        (point) => ({ x: point.x + 1, y: point.y }),
+        (point) => ({ x: point.x - 1, y: point.y }),
+        (point) => ({ x: point.x, y: point.y + 1 }),
+        (point) => ({ x: point.x, y: point.y - 1 }),
+      ];
+
+      for (const move of moves) {
+        const nextRobots = currentRobots.map((robot) => {
+          const nextPoint = move(robot);
+          const outboundX = nextPoint.x < 0 || nextPoint.x >= grid.length;
+          const outboundY = nextPoint.y < 0 || nextPoint.y >= grid[0].length;
+          if (outboundX || outboundY || grid[nextPoint.x][nextPoint.y] === '#') {
+            return robot;
+          }
+
+          return nextPoint;
+        });
+
+        const nextSteps = steps + 1;
+        const nextState = formatState(nextRobots);
+        const visitedSteps = visitedStates.get(nextState);
+        if (visitedSteps !== undefined && visitedSteps <= nextSteps) {
+          continue;
+        }
+
+        visitedStates.set(nextState, nextSteps);
+        pushHeap(heap, {
+          priority: nextSteps + getHeuristicDistance(grid, nextRobots, shelterKeys),
+          steps: nextSteps,
+          robots: nextRobots,
+        });
+      }
+    }
+
+    if (minSteps < 0) {
+      throw new Error('No path found!');
+    }
+
+    return result * minSteps;
+  }, 1);
+}
 
 function go(): void {
   timing('task', () => {
