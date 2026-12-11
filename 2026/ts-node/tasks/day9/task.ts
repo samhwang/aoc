@@ -16,48 +16,34 @@ function formatCoordinates({ x, y }: Coordinates): string {
   return `${x},${y}`;
 }
 
-function canCross(from: Coordinates, to: Coordinates, map: Map<string, string>): boolean {
-  const toSignal = map.get(formatCoordinates(to));
-  if (!toSignal || toSignal === '#') {
-    return false;
-  }
+function getNeighborTypes(
+  { x, y }: Coordinates,
+  map: Map<string, string>,
+  max: number
+): {
+  up: string;
+  left: string;
+  down: string;
+  right: string;
+} {
+  const [up, down, left, right] = [
+    { x: x - 1, y },
+    { x: x + 1, y },
+    { x, y: y - 1 },
+    { x, y: y + 1 },
+  ].map((point) => {
+    const key = formatCoordinates(point);
+    const signal = map.get(key);
+    if (!signal || signal === '#') {
+      return 'blocked';
+    }
 
-  if (toSignal === '.') {
-    return true;
-  }
+    if (signal === '.') {
+      return 'open'
+    }
 
-  const sameRow = from.x === to.x;
-  const sameCol = from.y === to.y;
-  const fromUp = from.x === to.x - 1 && sameCol;
-  const fromDown = from.x === to.x + 1 && sameCol;
-  const fromLeft = sameRow && from.y === to.y - 1;
-  const fromRight = sameRow && from.y === to.y + 1;
 
-  if (toSignal === '|') {
-    return fromUp || fromDown;
-  }
-
-  if (toSignal === '-') {
-    return fromLeft || fromRight;
-  }
-
-  if (toSignal === 'F') {
-    return fromDown || fromRight;
-  }
-
-  if (toSignal === '7') {
-    return fromDown || fromLeft;
-  }
-
-  if (toSignal === 'L') {
-    return fromUp || fromRight;
-  }
-
-  if (toSignal === 'J') {
-    return fromUp || fromLeft;
-  }
-
-  throw new Error("You're not supposed to be here!!");
+  });
 }
 
 function calculatePrintTime(signal: string, x: number, y: number) {
@@ -84,11 +70,6 @@ function buildBoard(map: Map<string, string>, max: number) {
           // already filled, skipping...
           continue;
         }
-
-        const canCrossUp = canCross({ x, y }, { x: x - 1, y }, map);
-        const canCrossDown = canCross({ x, y }, { x: x + 1, y }, map);
-        const canCrossLeft = canCross({ x, y }, { x, y: y - 1 }, map);
-        const canCrossRight = canCross({ x, y }, { x, y: y + 1 }, map);
       }
     }
   }
