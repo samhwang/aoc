@@ -89,20 +89,21 @@ function merge(intervals: Interval[]): Interval[] {
   const sorted = intervals.toSorted((a, b) => a.low - b.low);
   const out: Interval[] = [];
   for (const interval of sorted) {
-    if (out.length === 0 || interval.low > out[out.length].high + 1) {
-      out.push(interval);
+    const last = out[out.length - 1];
+    if (!last || interval.low > last.high + 1) {
+      out.push({ ...interval });
     } else {
-      out[out.length].high = Math.max(out[out.length].high, interval.high)
+      last.high = Math.max(last.high, interval.high);
     }
   }
 
   return out;
 }
 
-type OperationData = { kind: 'add', k: number } | { kind: 'reflect'; m: number };
+type OperationData = { kind: 'add'; k: number } | { kind: 'reflect'; m: number };
 type ConditionData = { symbol: '<' | '>'; toCompare: number };
 
-function parseInstructionData(line: string): { operation: OperationData, condition?: ConditionData } {
+function parseInstructionData(line: string): { operation: OperationData; condition?: ConditionData } {
   const words = line.split(' ').filter((w) => !['acc', '='].includes(w));
 
   let condition: ConditionData | undefined;
@@ -126,6 +127,14 @@ function parseInstructionData(line: string): { operation: OperationData, conditi
 
 function conditionRegion(condition: ConditionData): Interval {
   if (condition.symbol === '<') {
+    return { low: Number.NEGATIVE_INFINITY, high: condition.toCompare - 1 };
+  }
+
+  return { low: condition.toCompare + 1, high: Number.POSITIVE_INFINITY };
+}
+
+function notConditionRegion(condition: ConditionData): Interval {
+  if (condition.symbol === '<') {
     return { low: condition.toCompare, high: Number.POSITIVE_INFINITY };
   }
 
@@ -135,16 +144,51 @@ function conditionRegion(condition: ConditionData): Interval {
 function invertOperation(interval: Interval, operation: OperationData): Interval {
   if (operation.kind === 'add') {
     return {
-      low: interval.low - operation.k, high: interval.high - operation.k,
-    }
+      low: interval.low - operation.k,
+      high: interval.high - operation.k,
+    };
   }
 
   return { low: operation.m - interval.high, high: operation.m - interval.low };
 }
 
+function preimage(interval: Interval, parsed: { operation: OperationData; condition?: ConditionData }): Interval[] {
+  const { operation, condition } = parsed;
+
+  if (!condition) {
+    return [invertOperation(interval, operation)];
+  }
+
+  const take = intersect(invertOperation(interval, operation), conditionRegion(condition));
+  const skip = intersect(interval, notConditionRegion(condition));
+
+  const result: Interval[] = [];
+  if (take) {
+    result.push(take);
+  }
+  if (skip) {
+    result.push(skip);
+  }
+  return result;
+}
+
 function part2(input: string[]) {
   // The opposite of what part 1. Count all x so that f(x) = 2026.
   // x is an integer, can be negative.
+  let state: State = [{ low: 2026, high: 2026 }];
+
+  for (const line of [...input].reverse()) {
+    const parsed = parseInstructionData(line);
+    const next: Interval[] = [];
+    for (const interval of state) {
+      for (const previous of preimage(interval, parsed)) {
+        next.push(previous);
+      }
+    }
+    state = merge(next);
+  }
+
+  return state.reduce((sum, interval) => sum + (interval.high - interval.low + 1), 0);
 }
 
 function go(): void {
