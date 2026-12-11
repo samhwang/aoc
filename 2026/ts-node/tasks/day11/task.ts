@@ -1,48 +1,44 @@
 import { toLines } from '../../lib/parse-input';
 import { timing } from '../../lib/timing';
 
-type Operation = (acc: number) => number;
-type Condition = (acc: number) => boolean;
+type OperationData = { kind: 'add'; k: number } | { kind: 'reflect'; m: number };
+type ConditionData = { symbol: '<' | '>'; toCompare: number };
 
-// Parse the instructions the "proper way"
-function parseInstruction(line: string): { operation: Operation; condition?: Condition } {
+function parseInstruction(line: string): { operation: OperationData; condition?: ConditionData } {
   const words = line.split(' ').filter((w) => !['acc', '='].includes(w));
-  let condition: Condition | undefined;
-  if (!words.includes('if')) {
-    condition = undefined;
-  } else {
-    const symbol = words[3];
+
+  let condition: ConditionData | undefined;
+  if (words.includes('if')) {
+    const symbol = words[3] as '<' | '>';
     const toCompare = Number.parseInt(words[4], 10);
-    if (symbol === '<') {
-      condition = (acc: number) => acc < toCompare;
-    } else {
-      condition = (acc: number) => acc > toCompare;
-    }
+    condition = { symbol, toCompare };
   }
 
-  let operation: Operation;
   const p1 = words[0];
   const p2 = words[1];
+  let operation: OperationData;
   if (p1 === '+') {
-    // must be acc + X or acc + -x
-    const p2Number = Number.parseInt(p2, 10);
-    operation = (acc: number) => acc + p2Number;
+    operation = { kind: 'add', k: Number.parseInt(p2, 10) };
   } else {
-    // must be the X - acc
-    const p1Number = Number.parseInt(p1, 10);
-    operation = (acc: number) => p1Number - acc;
+    operation = { kind: 'reflect', m: Number.parseInt(p1, 10) };
   }
-  return {
-    operation,
-    condition,
-  };
+
+  return { operation, condition };
+}
+
+function matchesCondition(acc: number, condition: ConditionData) {
+  return condition.symbol === '<' ? acc < condition.toCompare : acc > condition.toCompare;
+}
+
+function applyOperation(acc: number, operation: OperationData) {
+  return operation.kind === 'add' ? acc + operation.k : operation.m - acc;
 }
 
 function runProgram(input: string[], x: number) {
   return input.reduce((acc, line) => {
     const { operation, condition } = parseInstruction(line);
-    if (!condition || (condition && condition(acc))) {
-      return operation(acc);
+    if (!condition || matchesCondition(acc, condition)) {
+      return applyOperation(acc, operation);
     }
 
     return acc;
@@ -100,31 +96,6 @@ function merge(intervals: Interval[]): Interval[] {
   return out;
 }
 
-type OperationData = { kind: 'add'; k: number } | { kind: 'reflect'; m: number };
-type ConditionData = { symbol: '<' | '>'; toCompare: number };
-
-function parseInstructionData(line: string): { operation: OperationData; condition?: ConditionData } {
-  const words = line.split(' ').filter((w) => !['acc', '='].includes(w));
-
-  let condition: ConditionData | undefined;
-  if (words.includes('if')) {
-    const symbol = words[3] as '<' | '>';
-    const toCompare = Number.parseInt(words[4], 10);
-    condition = { symbol, toCompare };
-  }
-
-  const p1 = words[0];
-  const p2 = words[1];
-  let operation: OperationData;
-  if (p1 === '+') {
-    operation = { kind: 'add', k: Number.parseInt(p2, 10) };
-  } else {
-    operation = { kind: 'reflect', m: Number.parseInt(p1, 10) };
-  }
-
-  return { operation, condition };
-}
-
 function conditionRegion(condition: ConditionData): Interval {
   if (condition.symbol === '<') {
     return { low: Number.NEGATIVE_INFINITY, high: condition.toCompare - 1 };
@@ -178,7 +149,7 @@ function part2(input: string[]) {
   let state: State = [{ low: 2026, high: 2026 }];
 
   for (const line of [...input].reverse()) {
-    const parsed = parseInstructionData(line);
+    const parsed = parseInstruction(line);
     const next: Interval[] = [];
     for (const interval of state) {
       for (const previous of preimage(interval, parsed)) {
