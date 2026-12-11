@@ -39,10 +39,8 @@ function getNeighborTypes(
     }
 
     if (signal === '.') {
-      return 'open'
+      return 'open';
     }
-
-
   });
 }
 
