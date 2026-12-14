@@ -2,6 +2,8 @@ import { toLines } from '../../lib/parse-input';
 import { timing } from '../../lib/timing';
 
 type Coordinates = { x: number; y: number };
+type Direction = 'up' | 'down' | 'left' | 'right';
+type PointType = 'blocked' | 'open' | 'connect';
 
 const SIGNAL_TO_PRINT_TIME_MICROSECOND: Record<string, number> = {
   '|': 2,
@@ -21,17 +23,23 @@ function getNeighborTypes(
   map: Map<string, string>,
   max: number
 ): {
-  up: string;
-  left: string;
-  down: string;
-  right: string;
+  up: PointType;
+  left: PointType;
+  down: PointType;
+  right: PointType;
 } {
-  const [up, down, left, right] = [
-    { x: x - 1, y },
-    { x: x + 1, y },
-    { x, y: y - 1 },
-    { x, y: y + 1 },
-  ].map((point) => {
+  const [up, down, left, right] = (
+    [
+      { x: x - 1, y, direction: 'up' },
+      { x: x + 1, y, direction: 'down' },
+      { x, y: y - 1, direction: 'left' },
+      { x, y: y + 1, direction: 'right' },
+    ] as Array<Coordinates & { direction: Direction }>
+  ).map((point): PointType => {
+    if (point.x < 0 || point.x >= max || point.y < 0 || point.y >= max) {
+      return 'blocked';
+    }
+
     const key = formatCoordinates(point);
     const signal = map.get(key);
     if (!signal || signal === '#') {
@@ -41,7 +49,43 @@ function getNeighborTypes(
     if (signal === '.') {
       return 'open';
     }
+
+    if (point.direction === 'up') {
+      if (signal === '|' || signal === '7' || signal === 'F') {
+        return 'connect';
+      } else {
+        return 'blocked';
+      }
+    }
+
+    if (point.direction === 'down') {
+      if (signal === '|' || signal === 'L' || signal === 'J') {
+        return 'connect';
+      } else {
+        return 'blocked';
+      }
+    }
+
+    if (point.direction === 'left') {
+      if (signal === '-' || signal === 'L' || signal === 'F') {
+        return 'connect';
+      } else {
+        return 'blocked';
+      }
+    }
+
+    if (point.direction === 'right') {
+      if (signal === '-' || signal === 'J' || signal === '7') {
+        return 'connect';
+      } else {
+        return 'blocked';
+      }
+    }
+
+    return 'blocked';
   });
+
+  return { up, down, left, right };
 }
 
 function calculatePrintTime(signal: string, x: number, y: number) {
@@ -67,6 +111,41 @@ function buildBoard(map: Map<string, string>, max: number) {
         if (point !== '.') {
           // already filled, skipping...
           continue;
+        }
+
+        const { up, left, down, right } = getNeighborTypes({ x, y }, map, max);
+
+        // Guess what possible traces to add
+        // if a spot is between 2 connectable traces, then connect them.
+        // if a spot is between 2 blocked traces, then add a connect trace in the opposite direction.
+        const possibilities: string[] = [];
+        const upConnect = up === 'connect';
+        const upBlocked = up === 'blocked';
+        const downConnect = down === 'connect';
+        const downBlocked = down === 'blocked';
+        const leftConnect = left === 'connect';
+        const leftBlocked = left === 'blocked';
+        const rightConnect = right === 'connect';
+        const rightBlocked = right === 'blocked';
+
+        if ((upConnect && rightConnect && !leftConnect && !downConnect) || (!upBlocked && !rightBlocked && leftBlocked && downBlocked)) {
+          possibilities.push('L');
+        }
+
+        if ((upConnect && leftConnect && !rightConnect && !downConnect) || (!upBlocked && !leftBlocked && rightBlocked && downBlocked)) {
+          possibilities.push('J');
+        }
+
+        if ((downConnect && leftConnect && !upConnect && !rightConnect) || (!downBlocked && !leftBlocked && upBlocked && rightBlocked)) {
+          possibilities.push('7')
+        }
+
+        if ((downConnect && rightConnect && !upConnect && !leftConnect) || (!downBlocked && !rightBlocked && upBlocked && leftBlocked)) {
+          possibilities.push('F')
+        }
+
+        if ((upConnect && downConnect && !leftConnect && !rightConnect) || (!upBlocked && !downBlocked && leftBlocked && rightBlocked)) {
+          possibilities.push('|')
         }
       }
     }
