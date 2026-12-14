@@ -18,16 +18,8 @@ function formatCoordinates({ x, y }: Coordinates): string {
   return `${x},${y}`;
 }
 
-function getNeighborTypes(
-  { x, y }: Coordinates,
-  map: Map<string, string>,
-  max: number
-): {
-  up: PointType;
-  left: PointType;
-  down: PointType;
-  right: PointType;
-} {
+type Neighbors = { up: PointType; down: PointType; left: PointType; right: PointType };
+function getNeighborTypes({ x, y }: Coordinates, map: Map<string, string>, max: number): Neighbors {
   const [up, down, left, right] = (
     [
       { x: x - 1, y, direction: 'up' },
@@ -36,7 +28,7 @@ function getNeighborTypes(
       { x, y: y + 1, direction: 'right' },
     ] as Array<Coordinates & { direction: Direction }>
   ).map((point): PointType => {
-    if (point.x < 0 || point.x >= max || point.y < 0 || point.y >= max) {
+    if (point.x < 0 || point.x > max || point.y < 0 || point.y > max) {
       return 'blocked';
     }
 
@@ -97,14 +89,57 @@ function calculatePrintTime(signal: string, x: number, y: number) {
   return base * (1 + x + y * 1000);
 }
 
-function buildBoard(map: Map<string, string>, max: number) {
+type Adjust = (neighbors: Neighbors, position: Coordinates, map: Map<string, string>) => Neighbors;
+
+const STEP: Record<Direction, [number, number]> = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+const EXITS: Record<string, Direction[]> = {
+  '|': ['up', 'down'],
+  '-': ['left', 'right'],
+  L: ['up', 'right'],
+  J: ['up', 'left'],
+  F: ['down', 'right'],
+  '7': ['down', 'left'],
+};
+
+// Follow the chain of traces to the free spot at its far end.
+function backtrackToEnd(map: Map<string, string>, start: Coordinates, from: Coordinates): Coordinates | undefined {
+  let current = start;
+  let previous = from;
+  let value = map.get(formatCoordinates(current));
+  while (value && EXITS[value]) {
+    const next = EXITS[value].map((d) => ({ x: current.x + STEP[d][0], y: current.y + STEP[d][1] })).find((p) => p.x !== previous.x || p.y !== previous.y)!;
+    previous = current;
+    current = next;
+    value = map.get(formatCoordinates(current));
+  }
+  return value === '.' ? current : undefined;
+}
+
+// Part 2 only: joining a chain to its own far end would close a small loop, so treat that side as blocked.
+const avoidClosedLoop: Adjust = (neighbors, position, map) => {
+  const directions = Object.keys(STEP) as Direction[];
+  const count = (type: PointType) => directions.filter((d) => neighbors[d] === type).length;
+  if (count('connect') !== 1 || count('open') !== 2 || count('blocked') !== 1) {
+    return neighbors;
+  }
+
+  const neighborAt = (d: Direction) => ({ x: position.x + STEP[d][0], y: position.y + STEP[d][1] });
+  const connectDirection = directions.find((d) => neighbors[d] === 'connect')!;
+  const end = backtrackToEnd(map, neighborAt(connectDirection), position);
+  if (!end) return neighbors;
+
+  const loopDirection = directions.find((d) => neighbors[d] === 'open' && neighborAt(d).x === end.x && neighborAt(d).y === end.y);
+  return loopDirection ? { ...neighbors, [loopDirection]: 'blocked' } : neighbors;
+};
+
+function buildBoard(map: Map<string, string>, max: number, adjust: Adjust = (neighbors) => neighbors) {
   let changesMade = true;
   while (changesMade) {
     // Assume no changes are made
     changesMade = false;
 
-    for (let x = 0; x < max; x++) {
-      for (let y = 0; y < max; y++) {
+    for (let x = 0; x <= max; x++) {
+      for (let y = 0; y <= max; y++) {
         const key = formatCoordinates({ x, y });
         const point = map.get(key);
 
@@ -113,11 +148,11 @@ function buildBoard(map: Map<string, string>, max: number) {
           continue;
         }
 
-        const { up, left, down, right } = getNeighborTypes({ x, y }, map, max);
+        const { up, left, down, right } = adjust(getNeighborTypes({ x, y }, map, max), { x, y }, map);
 
         // Guess what possible traces to add
-        // if a spot is between 2 connectable traces, then connect them.
-        // if a spot is between 2 blocked traces, then add a connect trace in the opposite direction.
+        // if a spot is between 2 connectable traces (and nothing else connects), then connect them.
+        // if a spot has 2 blocked sides, then the trace must use the other 2 sides.
         const possibilities: string[] = [];
         const upConnect = up === 'connect';
         const upBlocked = up === 'blocked';
@@ -137,30 +172,34 @@ function buildBoard(map: Map<string, string>, max: number) {
         }
 
         if ((downConnect && leftConnect && !upConnect && !rightConnect) || (!downBlocked && !leftBlocked && upBlocked && rightBlocked)) {
-          possibilities.push('7')
+          possibilities.push('7');
         }
 
         if ((downConnect && rightConnect && !upConnect && !leftConnect) || (!downBlocked && !rightBlocked && upBlocked && leftBlocked)) {
-          possibilities.push('F')
+          possibilities.push('F');
         }
 
         if ((upConnect && downConnect && !leftConnect && !rightConnect) || (!upBlocked && !downBlocked && leftBlocked && rightBlocked)) {
-          possibilities.push('|')
+          possibilities.push('|');
+        }
+
+        if ((leftConnect && rightConnect && !upConnect && !downConnect) || (!leftBlocked && !rightBlocked && upBlocked && downBlocked)) {
+          possibilities.push('-');
+        }
+
+        // If a possibility is found, apply it, set changes made to true
+        if (possibilities.length === 1) {
+          changesMade = true;
+          map.set(key, possibilities[0]);
         }
       }
     }
   }
 }
 
-function part1(grid: string[][]) {
+function solve(grid: string[][], adjust?: Adjust) {
   // assuming the input is always a square, because the samples given and even real input are sqaures.
   const max = grid.length - 1;
-
-  // Always set 4 corners to the corner signals
-  grid[0][0] = 'F';
-  grid[0][max] = '7';
-  grid[max][0] = 'L';
-  grid[max][max] = 'J';
 
   const map = new Map<string, string>();
   grid.forEach((row, x) => {
@@ -169,7 +208,14 @@ function part1(grid: string[][]) {
     });
   });
 
-  buildBoard(map, max);
+  buildBoard(map, max, adjust);
+
+  // rebuild the map back into the grid
+  grid.forEach((row, x) => {
+    row.forEach((_, y) => {
+      row[y] = map.get(formatCoordinates({ x, y }))!;
+    });
+  });
 
   return grid.reduce((accum, line, lineIdx) => {
     const subtotal = line.reduce((lineAccum, signal, signalIdx) => {
@@ -183,11 +229,17 @@ function part1(grid: string[][]) {
   }, 0);
 }
 
-function part2(_input: string[]) {}
+function part1(grid: string[][]) {
+  return solve(grid);
+}
+
+function part2(grid: string[][]) {
+  return solve(grid, avoidClosedLoop);
+}
 
 function go(): void {
   timing('task', () => {
-    const input = timing('parse-input', () => toLines('./samples/sample2.txt'));
+    const input = timing('parse-input', () => toLines('./input.txt'));
 
     timing('part 1', () => {
       const map = input.map((line) => line.split(''));
@@ -196,7 +248,8 @@ function go(): void {
     });
 
     timing('part 2', () => {
-      const part2Result = part2(input);
+      const map = input.map((line) => line.split(''));
+      const part2Result = part2(map);
       console.log('PART 2: ', part2Result);
     });
   });
